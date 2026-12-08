@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>랜덤 이미지 뽑기</title>
+<meta name="claude:search" content="이미지를 여러 장 올려 이름을 붙이고, 한 장 또는 두 장(페어)을 무작위로 뽑는 도구입니다. 이미지 준비 화면과 뽑기 화면이 나뉘어 있고, 브라우저에 프리셋을 저장할 수 있습니다. 연한 핑크색 밝은 테마이며 한국어, English, 日本語를 지원합니다. 제비뽑기, 랜덤 추첨, 짝 뽑기 도구와 비슷합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff6f9;--card:#fff;--fg:#4a3540;--mut:#a68a96;--line:#f6d6e2;--acc:#f07ca0;--accfg:#fff;color-scheme:light only;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#fff6f9;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html[lang=ko]{font-family:"Nunito","Jua",sans-serif}
+html[lang=ja]{font-family:"Nunito","Zen Maru Gothic",sans-serif}
+html[lang=en]{font-family:"Nunito",sans-serif}
+html[lang=ko] *{font-weight:400!important}
+body{margin:0;background:#fff6f9;color:var(--fg);line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-size:22px;margin:0;font-weight:700}
+h2{font-size:17px;margin:0 0 6px;font-weight:700}
+select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button,.modes button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:16px;cursor:pointer}
+.tabs button.on,.modes button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.desc{color:var(--mut);font-size:14px;margin:0 0 12px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--acc);color:var(--acc)}
+.drop input{display:none}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.it{border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;background:#fff}
+.it img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.it input{width:100%;border:0;border-top:1px solid var(--line);padding:8px;font:inherit;font-size:14px;color:var(--fg);background:#fff}
+.it button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;line-height:1;font-size:15px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.btn{padding:10px 16px;border:0;border-radius:12px;background:var(--acc);color:var(--accfg);font:inherit;font-size:15px;cursor:pointer}
+.btn.sub{background:#fff;color:var(--acc);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.txt{flex:1;min-width:120px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--fg);background:#fff}
+.cnt,.msg{font-size:14px;color:var(--mut)}
+.msg{min-height:1.5em;margin:8px 0 0;color:var(--acc)}
+.ps{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.ps span{flex:1;word-break:break-all}
+.ps small{color:var(--mut)}
+.modes{display:flex;gap:8px}
+.modes button{display:block}
+.mdesc{font-size:13px;color:var(--mut);margin:8px 0 14px}
+.go{width:100%;padding:16px;border:0;border-radius:14px;background:var(--acc);color:var(--accfg);font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.res{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:nowrap;margin-top:18px;min-height:80px;container-type:size;--n:1}
+.res.n2{--n:2}
+.empty{color:var(--mut);text-align:center;align-self:center;font-size:14px}
+.pick{position:relative;flex:none;--s:max(60px,min(calc((100cqw - (var(--n) - 1)*12px)/var(--n)),calc(100cqh - 64px)));width:var(--s);display:flex;flex-direction:column;text-align:center;animation:pop .65s cubic-bezier(.3,1.5,.5,1) both}
+.pick img{width:var(--s);height:var(--s);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;display:block}
+.nm{flex:none;font-size:clamp(14px,4vw,20px);line-height:1.3;margin-top:8px;word-break:break-all;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot{position:absolute;left:50%;top:40%;width:10px;height:10px;margin:-5px;border-radius:50%;opacity:0;animation:burst .85s ease-out forwards;pointer-events:none}
+.dv,.dv body{height:100%;overflow:hidden;overscroll-behavior:none}
+@supports(height:100dvh){.dv{height:100dvh}}
+.dv main{height:100%;max-width:960px;display:flex;flex-direction:column;padding-bottom:16px}
+.dv header,.dv .tabs{flex:none}
+.dv #draw{flex:1;min-height:0;display:flex;flex-direction:column}
+.dv #draw .card{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;gap:10px;padding:0;border:0;background:none}
+.dv #draw .row{margin-top:0}
+.dv #draw .card>*{flex:none}
+.dv #draw .card>.res{flex:1;min-height:0;margin-top:0}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}55%{transform:scale(1.14) rotate(3deg);opacity:1}78%{transform:scale(.96) rotate(-1deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pick,.dot{animation:none;opacity:1}.dot{display:none}}
+</style>
+</head>
+<body>
+<main>
+<noscript><div class="card" style="text-align:center;color:var(--acc);font-size:16px">이 화면은 미리보기라 동작하지 않아요. Safari나 Chrome 같은 브라우저에서 열어 주세요.<br>This preview can't run the page. Please open it in a web browser.</div></noscript>
+<header>
+  <h1 data-t="title"></h1>
+  <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select>
+</header>
+<div class="tabs">
+  <button id="tp" data-t="tp"></button>
+  <button id="td" data-t="td"></button>
+</div>
+
+<section id="prep">
+  <div class="card">
+    <h2 data-t="prepTitle"></h2>
+    <p class="desc" data-t="prepDesc"></p>
+    <label class="drop" id="drop"><span data-t="drop"></span><input type="file" id="file" accept="image/*" multiple></label>
+    <div class="list" id="list"></div>
+    <div class="row"><span class="cnt" id="cnt"></span><span style="display:flex;gap:8px"><button class="btn sub" id="clear" data-t="clear"></button><button class="btn" id="next" data-t="next"></button></span></div>
+  </div>
+  <div class="card">
+    <h2 data-t="psTitle"></h2>
+    <p class="desc" data-t="psDesc"></p>
+    <div class="row" style="margin-top:0">
+      <input class="txt" id="pname" data-p="psName" maxlength="40">
+      <button class="btn" id="psave" data-t="psSave"></button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div id="pl"></div>
+  </div>
+</section>
+
+<section id="draw" hidden>
+  <div class="card">
+    <div class="modes"><button id="m1" class="on" data-t="m1"></button><button id="m2" data-t="m2"></button></div>
+    <div class="res" id="res"></div>
+    <button class="go" id="go" data-t="go"></button>
+    <div class="row" style="justify-content:center"><button class="btn sub" id="toprep" data-t="toPrep"></button></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+var D={
+ko:{title:"랜덤 이미지 뽑기",tp:"이미지 준비",td:"뽑기",prepTitle:"이미지 준비하기",
+prepDesc:"여기서 뽑기에 쓸 이미지를 모아요. 이미지를 선택하거나 끌어다 놓으면 여러 장을 한 번에 추가할 수 있고, 장수 제한은 없어요. 각 이미지 아래 칸에 이름을 적어 두면 뽑혔을 때 그 이름이 함께 나와요. 이름을 비워 두면 파일 이름이 쓰여요. 이미지는 가운데를 기준으로 자동으로 정사각형으로 잘라 맞추고, 저장 공간을 아끼려고 480픽셀 정도로 줄여서 사용해요.",
+drop:"눌러서 이미지 선택하기 또는 여기로 끌어다 놓기 (여러 장 가능)",namePh:"이름",cnt:"현재 이미지 {n}장",clear:"전체 삭제",next:"다음",
+psTitle:"프리셋",psDesc:"지금 모은 이미지와 이름을 프리셋으로 저장해 두면, 다음에 이 브라우저에서 열었을 때 한 번에 불러올 수 있어요. 같은 이름으로 저장하면 덮어써요. 프리셋은 이 기기의 이 브라우저에만 저장되고, 브라우저 데이터를 지우면 함께 사라져요. 불러오면 지금 모아 둔 이미지는 프리셋 내용으로 바뀌어요.",
+psName:"프리셋 이름",psSave:"저장",psLoad:"불러오기",psDel:"삭제",psNone:"저장된 프리셋이 없어요",defPs:"프리셋",saved:"저장했어요",loaded:"불러왔어요",quota:"저장 공간이 부족해서 저장하지 못했어요. 이미지를 줄이거나 오래된 프리셋을 지워 주세요.",needImg:"먼저 이미지를 추가해 주세요",
+dTitle:"뽑기",dDesc:"준비한 이미지 중에서 무작위로 뽑아요. 버튼을 누르면 뽑힌 이미지와 이름만 화면에 나타나요. 같은 이미지가 연속으로 나올 수도 있어요. 페어 뽑기는 서로 다른 두 이미지를 한 쌍으로 뽑아요.",
+m1:"1개 뽑기",m2:"2개 페어 뽑기",m1d:"이미지 한 장을 뽑아요.",m2d:"서로 다른 이미지 두 장을 한 쌍으로 뽑아요.",
+go:"뽑기!",have:"이미지 {n}장",need1:"이미지를 1장 이상 추가해 주세요",need2:"페어 뽑기는 이미지가 2장 이상 필요해요",none:"아직 이미지가 없어요",toPrep:"이미지 준비하러 가기",ph:"버튼을 누르면 여기에 결과가 나와요",noName:"(이름 없음)"},
+en:{title:"Random Image Picker",tp:"Prepare images",td:"Draw",prepTitle:"Prepare your images",
+prepDesc:"Collect the images you want to draw from. Choose files or drag them in to add many at once, with no limit on how many. Type a name under each image and it will be shown when that image is picked; if you leave it empty, the file name is used. Images are automatically cropped to a centered square and shrunk to about 480 pixels to save storage.",
+drop:"Click to choose images, or drag them here (multiple allowed)",namePh:"Name",cnt:"{n} images now",clear:"Remove all",next:"Next",
+psTitle:"Presets",psDesc:"Save the current images and names as a preset and you can load them all at once the next time you open this page in this browser. Saving with the same name overwrites it. Presets are stored only in this browser on this device and disappear if you clear browser data. Loading a preset replaces the images you have now.",
+psName:"Preset name",psSave:"Save",psLoad:"Load",psDel:"Delete",psNone:"No presets saved yet",defPs:"Preset",saved:"Saved",loaded:"Loaded",quota:"Not enough storage to save. Use fewer images or delete an old preset.",needImg:"Add some images first",
+dTitle:"Draw",dDesc:"Picks at random from the images you prepared. When you press the button, only the picked image and its name appear. The same image can come up twice in a row. Pair mode picks two different images as a pair.",
+m1:"Pick 1",m2:"Pick a pair",m1d:"Picks a single image.",m2d:"Picks two different images as a pair.",
+go:"Draw!",have:"{n} images",need1:"Add at least 1 image",need2:"Pair mode needs at least 2 images",none:"No images yet",toPrep:"Go prepare images",ph:"Press the button and the result will appear here",noName:"(no name)"},
+ja:{title:"ランダム画像くじ",tp:"画像の準備",td:"くじ引き",prepTitle:"画像を準備する",
+prepDesc:"ここでくじに使う画像を集めます。画像を選ぶかドラッグして追加でき、枚数に上限はありません。各画像の下に名前を入力すると、当たったときにその名前が表示されます。空欄の場合はファイル名が使われます。画像は中央を基準に自動で正方形に切り抜かれ、保存容量を節約するため480ピクセル程度に縮小されます。",
+drop:"クリックして画像を選ぶか、ここにドラッグ（複数可）",namePh:"名前",cnt:"現在 {n}枚",clear:"すべて削除",next:"次へ",
+psTitle:"プリセット",psDesc:"集めた画像と名前をプリセットとして保存すると、次にこのブラウザで開いたときにまとめて呼び出せます。同じ名前で保存すると上書きされます。プリセットはこの端末のこのブラウザにだけ保存され、ブラウザのデータを消すと一緒に消えます。呼び出すと、今の画像はプリセットの内容に置き換わります。",
+psName:"プリセット名",psSave:"保存",psLoad:"呼び出す",psDel:"削除",psNone:"保存されたプリセットはありません",defPs:"プリセット",saved:"保存しました",loaded:"呼び出しました",quota:"容量が足りず保存できませんでした。画像を減らすか、古いプリセットを削除してください。",needImg:"先に画像を追加してください",
+dTitle:"くじ引き",dDesc:"準備した画像からランダムに選びます。ボタンを押すと、当たった画像と名前だけが表示されます。同じ画像が続けて出ることもあります。ペアは、異なる2枚を1組として選びます。",
+m1:"1枚引く",m2:"ペアで引く",m1d:"画像を1枚選びます。",m2d:"異なる2枚を1組で選びます。",
+go:"引く！",have:"画像 {n}枚",need1:"画像を1枚以上追加してください",need2:"ペアには画像が2枚以上必要です",none:"まだ画像がありません",toPrep:"画像を準備しに行く",ph:"ボタンを押すとここに結果が表示されます",noName:"(名前なし)"}
+};
+var L='ko',items=[],mode=1,nid=0,ps=[],drawn=false,COL=['#f07ca0','#f6b3c8','#ffd98a'];
+var $=function(i){return document.getElementById(i)};
+function t(k,n){var s=D[L][k]||'';return n===undefined?s:s.replace('{n}',n)}
+try{L=localStorage.getItem('rip:lang')||''}catch(e){L=''}
+if(!D[L]){var nl=(navigator.language||'en').slice(0,2);L=D[nl]?nl:'en'}
+try{ps=JSON.parse(localStorage.getItem('rip:presets')||'[]');if(!Array.isArray(ps))ps=[]}catch(e){ps=[]}
+
+function flash(k){$('msg').textContent=t(k)}
+function i18n(){
+  document.documentElement.lang=L;document.title=t('title');$('lang').value=L;
+  [].forEach.call(document.querySelectorAll('[data-t]'),function(e){e.textContent=t(e.getAttribute('data-t'))});
+  [].forEach.call(document.querySelectorAll('[data-p]'),function(e){e.placeholder=t(e.getAttribute('data-p'))});
+  renderList();renderPs();renderDraw();if(!drawn)showPh();
+}
+function shrink(f,cb){
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();
+    im.onload=function(){var m=Math.min(im.width,im.height),z=Math.max(1,Math.min(480,m)),c=document.createElement('canvas');
+      c.width=z;c.height=z;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,z,z);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
+      cb(c.toDataURL('image/jpeg',0.8))};
+    im.src=r.result};
+  r.readAsDataURL(f);
+}
+function addFiles(fs){
+  [].forEach.call(fs,function(f){
+    if(!f.type||f.type.indexOf('image/')!==0)return;
+    shrink(f,function(src){items.push({id:++nid,src:src,name:f.name.replace(/\.[^.]+$/,'')});renderList();renderDraw()});
+  });
+}
+function renderList(){
+  var l=$('list');l.innerHTML='';
+  items.forEach(function(it){
+    var d=document.createElement('div');d.className='it';
+    var im=document.createElement('img');im.src=it.src;im.alt=it.name;
+    var inp=document.createElement('input');inp.value=it.name;inp.placeholder=t('namePh');inp.oninput=function(){it.name=inp.value};
+    var b=document.createElement('button');b.textContent='×';b.onclick=function(){items=items.filter(function(x){return x!==it});renderList();renderDraw()};
+    d.appendChild(im);d.appendChild(inp);d.appendChild(b);l.appendChild(d);
+  });
+  $('cnt').textContent=t('cnt',items.length);
+  $('clear').disabled=!items.length;
+}
+function renderPs(){
+  var p=$('pl');p.innerHTML='';
+  if(!ps.length){var e=document.createElement('div');e.className='cnt';e.textContent=t('psNone');p.appendChild(e);return}
+  ps.forEach(function(x,i){
+    var r=document.createElement('div');r.className='ps';
+    var s=document.createElement('span');s.textContent=x.name+' ';
+    var sm=document.createElement('small');sm.textContent='('+x.items.length+')';s.appendChild(sm);
+    var a=document.createElement('button');a.className='btn';a.textContent=t('psLoad');
+    a.onclick=function(){items=x.items.map(function(y){return{id:++nid,src:y.src,name:y.name}});renderList();renderDraw();flash('loaded')};
+    var b=document.createElement('button');b.className='btn sub';b.textContent=t('psDel');
+    b.onclick=function(){ps.splice(i,1);try{localStorage.setItem('rip:presets',JSON.stringify(ps))}catch(e){}renderPs()};
+    r.appendChild(s);r.appendChild(a);r.appendChild(b);p.appendChild(r);
+  });
+}
+$('psave').onclick=function(){
+  if(!items.length){flash('needImg');return}
+  var nm=$('pname').value.trim()||t('defPs')+' '+(ps.length+1),old=ps.slice();
+  var data={name:nm,items:items.map(function(x){return{name:x.name,src:x.src}})};
+  var ix=-1;ps.forEach(function(p,i){if(p.name===nm)ix=i});
+  if(ix>=0)ps[ix]=data;else ps.push(data);
+  try{localStorage.setItem('rip:presets',JSON.stringify(ps));flash('saved');$('pname').value=''}
+  catch(e){ps=old;flash('quota')}
+  renderPs();
+};
+function renderDraw(){
+  var ok=items.length>=mode;
+  $('go').disabled=!ok;
+  $('res').className='res'+(mode===2?' n2':'');
+  $('toprep').parentNode.hidden=ok;
+}
+function showPh(){$('res').innerHTML=''}
+function sample(n){
+  var a=items.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}
+  return a.slice(0,n);
+}
+$('go').onclick=function(){
+  if(items.length<mode)return;
+  var r=$('res');r.innerHTML='';drawn=true;
+  sample(mode).forEach(function(it,i){
+    var w=document.createElement('div');w.className='pick';w.style.animationDelay=(i*0.2)+'s';
+    var im=document.createElement('img');im.src=it.src;im.alt=it.name;
+    var n=document.createElement('div');n.className='nm';n.textContent=it.name.trim()||t('noName');
+    w.appendChild(im);w.appendChild(n);
+    for(var k=0;k<14;k++){
+      var d=document.createElement('span'),a=Math.random()*6.283,rr=100+Math.random()*90;
+      d.className='dot';d.style.background=COL[k%3];d.style.animationDelay=(i*0.2+0.25)+'s';
+      d.style.setProperty('--dx',Math.round(Math.cos(a)*rr)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*rr)+'px');
+      w.appendChild(d);
+    }
+    r.appendChild(w);
+  });
+};
+function setMode(m){mode=m;$('m1').className=m===1?'on':'';$('m2').className=m===2?'on':'';drawn=false;showPh();renderDraw()}
+$('m1').onclick=function(){setMode(1)};
+$('m2').onclick=function(){setMode(2)};
+$('clear').onclick=function(){items=[];renderList();renderDraw()};
+$('toprep').onclick=function(){location.hash='prepare'};
+$('next').onclick=function(){location.hash='draw'};
+$('tp').onclick=function(){location.hash='prepare'};
+$('td').onclick=function(){location.hash='draw'};
+$('lang').onchange=function(){L=this.value;try{localStorage.setItem('rip:lang',L)}catch(e){}i18n()};
+$('file').onchange=function(e){addFiles(e.target.files);e.target.value=''};
+var dr=$('drop');
+['dragenter','dragover'].forEach(function(v){dr.addEventListener(v,function(e){e.preventDefault();dr.classList.add('over')})});
+['dragleave','drop'].forEach(function(v){dr.addEventListener(v,function(e){e.preventDefault();dr.classList.remove('over')})});
+dr.addEventListener('drop',function(e){addFiles(e.dataTransfer.files)});
+function route(){
+  var h=location.hash==='#draw'?'draw':'prepare';
+  $('prep').hidden=h!=='prepare';$('draw').hidden=h!=='draw';
+  $('tp').className=h==='prepare'?'on':'';$('td').className=h==='draw'?'on':'';
+  document.documentElement.classList.toggle('dv',h==='draw');
+  if(h==='draw')window.scrollTo(0,0);
+  renderDraw();
+}
+window.addEventListener('hashchange',route);
+i18n();route();
+})();
+</script>
+</body>
+</html>
